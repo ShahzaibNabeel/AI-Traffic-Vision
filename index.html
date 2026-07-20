@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Traffic Vision Dashboard</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-blue: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+        }
+
+        * { box-sizing: border-box; transition: all 0.2s ease; }
+        
+        body { 
+            font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+            background: var(--bg-gradient); 
+            color: var(--text-main); 
+            margin: 0; 
+            padding: 0;
+            min-height: 100vh;
+        }
+        
+        .app-container { max-width: 1300px; margin: 0 auto; padding: 40px 20px; }
+        
+        /* Glassmorphism Cards */
+        .card { 
+            background: var(--card-bg); 
+            backdrop-filter: blur(12px); 
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            padding: 30px; 
+            border-radius: 20px; 
+            box-shadow: 0 20px 40px -15px rgba(0,0,0,0.5); 
+        }
+
+        .header { text-align: center; margin-bottom: 35px; position: relative; overflow: hidden; }
+        .header h1 { margin: 0 0 10px 0; font-size: 2.5rem; font-weight: 800; letter-spacing: -0.05em; background: linear-gradient(to right, #60a5fa, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .header p { margin: 0; color: var(--text-muted); font-size: 1.1rem; }
+
+        /* File Upload Styling */
+        .upload-zone { margin: 25px 0; padding: 20px; border: 2px dashed rgba(255,255,255,0.15); border-radius: 12px; background: rgba(0,0,0,0.2); }
+        input[type="file"] { color: var(--text-muted); font-size: 0.95rem; }
+        input[type="file"]::file-selector-button { background: rgba(255,255,255,0.1); border: none; color: white; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-right: 15px; }
+        input[type="file"]::file-selector-button:hover { background: rgba(255,255,255,0.2); }
+
+        /* Modern Cyber Button */
+        button { 
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); 
+            color: white; border: none; padding: 14px 32px; font-size: 1rem; font-weight: 600; 
+            border-radius: 10px; cursor: pointer; box-shadow: 0 4px 14px var(--accent-glow);
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(59, 130, 246, 0.7); }
+        button:active { transform: translateY(0); }
+        button:disabled { background: #334155; color: #64748b; cursor: not-allowed; box-shadow: none; transform: none; }
+
+        /* Dashboard Split Grid */
+        .dashboard { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 30px; margin-top: 35px; display: none; }
+        h3 { margin-top: 0; font-size: 1.3rem; font-weight: 700; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; color: #e2e8f0; }
+
+        /* Visualizer Screen */
+        .image-viewer { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 400px; }
+        #processedImageDisplay { max-width: 100%; max-height: 550px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); display: none; }
+        
+        /* Custom Loader */
+        .loader-container { display: none; text-align: center; padding: 60px 0; }
+        .spinner { width: 50px; height: 50px; border: 5px solid rgba(255,255,255,0.1); border-top-color: var(--accent-blue); border-radius: 50%; animation: spin 1s infinite linear; margin: 0 auto 20px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Analytics Panels */
+        .status-container { background: rgba(0,0,0,0.2); padding: 20px; border-radius: 12px; text-align: center; margin-bottom: 25px; border: 1px solid rgba(255,255,255,0.05); }
+        .status-badge { display: inline-block; padding: 8px 20px; border-radius: 30px; font-weight: 700; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        .normal { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.3); box-shadow: 0 0 15px rgba(52, 211, 153, 0.1); }
+        .warning { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.3); box-shadow: 0 0 15px rgba(248, 113, 113, 0.1); }
+
+        .counts-list { list-style: none; padding: 0; margin: 0; }
+        .counts-list li { display: grid; grid-template-columns: 40px 1fr 50px; align-items: center; gap: 15px; padding: 18px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .counts-list li:last-child { border-bottom: none; }
+        .stat-icon { font-size: 1.6rem; text-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+        
+        /* Modernized Metric Bars */
+        .stat-bar-container { background: rgba(255,255,255,0.08); height: 10px; border-radius: 5px; overflow: hidden; }
+        .stat-bar { background: var(--accent-blue); height: 100%; width: 0%; border-radius: 5px; }
+        .stat-value { font-weight: 700; font-size: 1.2rem; text-align: right; color: #f1f5f9; }
+
+        @media (max-width: 960px) { .dashboard { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header card">
+        <h1>🚦 AI Traffic Vision Dashboard</h1>
+        <p>High-fidelity object architecture tracking via YOLOv8 Large core engineering.</p>
+        
+        <div class="upload-zone">
+            <input type="file" id="imageInput" accept="image/*">
+        </div>
+        <button onclick="uploadImage()" id="analyzeBtn">Execute Matrix Analysis</button>
+    </div>
+
+    <!-- Independent Full-Width Loader -->
+    <div class="card loader-container" id="loader">
+        <div class="spinner"></div>
+        <div style="color: var(--text-muted); font-weight: 500;">Neural Network computing pixel frames via CPU...</div>
+    </div>
+
+    <!-- Dashboard Layout -->
+    <div class="dashboard" id="mainDashboard">
+        <!-- Visual Screen Output -->
+        <div class="card image-viewer">
+            <h3>AI Detection Layer Visualizer</h3>
+            <img id="processedImageDisplay" src="" alt="Neural Output Render">
+        </div>
+
+        <!-- Telemetry Data -->
+        <div class="card">
+            <h3>System Telemetry</h3>
+            
+            <div class="status-container">
+                <div style="font-weight: 600; color: var(--text-muted); margin-bottom: 8px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em;">Calculated Network State</div>
+                <div id="statusMessage" class="status-badge normal">Online</div>
+            </div>
+
+            <ul class="counts-list">
+                <li>
+                    <span class="stat-icon">🚗</span>
+                    <div class="stat-bar-container"><div class="stat-bar" id="carBar"></div></div>
+                    <span class="stat-value" id="carCount">0</span>
+                </li>
+                <li>
+                    <span class="stat-icon">🚶</span>
+                    <div class="stat-bar-container"><div class="stat-bar" id="personBar"></div></div>
+                    <span class="stat-value" id="personCount">0</span>
+                </li>
+                <li>
+                    <span class="stat-icon">🏍️</span>
+                    <div class="stat-bar-container"><div class="stat-bar" id="motorBar"></div></div>
+                    <span class="stat-value" id="motorCount">0</span>
+                </li>
+                <li>
+                    <span class="stat-icon">🚛</span>
+                    <div class="stat-bar-container"><div class="stat-bar" id="truckBar"></div></div>
+                    <span class="stat-value" id="truckCount">0</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    const BAR_MAX = { car: 20, person: 30, motor: 10, truck: 10 };
+
+    function updateBar(barId, countId, value, maxVal) {
+        document.getElementById(countId).innerText = value;
+        const bar = document.getElementById(barId);
+        const percentage = Math.min(100, (value / maxVal) * 100);
+        bar.style.width = percentage + '%';
+        
+        if (percentage > 75) { 
+            bar.style.background = 'linear-gradient(90deg, #ef4444, #dc2626)';
+            bar.style.boxShadow = '0 0 10px rgba(239, 68, 68, 0.5)';
+        } else if (percentage > 40) { 
+            bar.style.background = 'linear-gradient(90deg, #f59e0b, #d97706)';
+            bar.style.boxShadow = '0 0 10px rgba(245, 158, 11, 0.5)';
+        } else { 
+            bar.style.background = 'linear-gradient(90deg, #3b82f6, #2563eb)';
+            bar.style.boxShadow = '0 0 10px rgba(59, 130, 246, 0.5)';
+        }
+    }
+
+    async function uploadImage() {
+        const fileInput = document.getElementById('imageInput');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const dashboard = document.getElementById('mainDashboard');
+        const imgDisplay = document.getElementById('processedImageDisplay');
+        const loader = document.getElementById('loader');
+        const statusMessage = document.getElementById('statusMessage');
+
+        if (fileInput.files.length === 0) {
+            alert('Select a high-resolution frame first.');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+
+        // Trigger Loading State, hide everything else cleanly
+        dashboard.style.display = 'none';
+        loader.style.display = 'block';
+        analyzeBtn.disabled = true;
+        analyzeBtn.innerText = "Computing System Grid...";
+
+        try {
+            const response = await fetch('http://127.0.0.1:8000/analyze', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            // Clear Loader and Mount Dashboard
+            loader.style.display = 'none';
+            dashboard.style.display = 'grid';
+            analyzeBtn.disabled = false;
+            analyzeBtn.innerText = "Execute Matrix Analysis";
+            
+            imgDisplay.src = data.processed_image;
+            imgDisplay.style.display = 'block';
+
+            statusMessage.innerText = data.status;
+            if (data.status.includes('High Density') || data.status.includes('Warning')) {
+                statusMessage.className = "status-badge warning";
+            } else {
+                statusMessage.className = "status-badge normal";
+            }
+
+            updateBar('carBar', 'carCount', data.counts.cars, BAR_MAX.car);
+            updateBar('personBar', 'personCount', data.counts.pedestrians, BAR_MAX.person);
+            updateBar('motorBar', 'motorCount', data.counts.motorcycles, BAR_MAX.motor);
+            updateBar('truckBar', 'truckCount', data.counts.trucks, BAR_MAX.truck);
+
+        } catch (error) {
+            alert("Matrix Interface Offline. Confirm execution of local Uvicorn backend.");
+            loader.style.display = 'none';
+            analyzeBtn.disabled = false;
+            analyzeBtn.innerText = "Execute Matrix Analysis";
+        }
+    }
+</script>
+
+</body>
+</html>
