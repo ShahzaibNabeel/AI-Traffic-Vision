@@ -20,7 +20,7 @@ A simple full-stack web dashboard that uses YOLOv8 to detect vehicles and pedest
 
 1. Clone the repository:
    ```bash
-   git clone [https://github.com/ShahzaibNabeel/AI-Traffic-Vision.git](https://github.com/ShahzaibNabeel/AI-Traffic-Vision.git)
+   git clone [https://github.com/Your User Name/AI-Traffic-Vision.git](https://github.com/Your User Name/AI-Traffic-Vision.git)
    cd AI-Traffic-Vision
 1.Install Dependencies
 pip install fastapi uvicorn ultralytics opencv-python pillow numpy
