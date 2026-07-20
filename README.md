@@ -1,68 +1,30 @@
-\# 🚦 AI Traffic Telemetry \& Vision Dashboard
+# 🚦 AI Traffic Monitor
 
+A simple full-stack web dashboard that uses YOLOv8 to detect vehicles and pedestrians in traffic images and counts them in real time.
 
+## 📌 What it Does
+* Upload any road or traffic image to the web dashboard.
+* The Python backend runs the image through `yolov8l.pt` to detect cars, pedestrians, motorcycles, and trucks.
+* Draws colored bounding boxes over detected objects and updates the counts/density status on the UI.
 
-An end-to-end computer vision application that processes urban traffic visual feeds, detects multiple object classes (cars, pedestrians, motorcycles, trucks) using \*\*YOLOv8 Large\*\*, and streams real-time telemetry to an interactive web dashboard.
+## 🛠️ Tech Stack
+* **Backend:** Python, FastAPI, OpenCV, PyTorch / Ultralytics (YOLOv8)
+* **Frontend:** HTML, CSS, JavaScript (Fetch API)
 
+## 💡 Engineering Notes & Trade-offs
+* **Model Selection:** Started with `yolov8n` (Nano), but it missed too many small objects in crowded or high-angle street shots. Upgraded to `yolov8l` (Large) for much higher accuracy.
+* **Resolution & Confidence:** Set `imgsz=1080` and `conf=0.20` to better catch overlapping cars and distant pedestrians.
+* **CPU Latency:** Since inference runs on a CPU without a GPU, image processing takes about 1-2 seconds per image, so I added a loading state to keep the interface smooth.
 
+## 🚀 How to Run Locally
 
-\---
-
-
-
-\## 🎯 Key Features
-
-
-
-\* \*\*Microservice Architecture:\*\* Built with a decoupled \*\*FastAPI\*\* backend communicating asynchronously with a client-side dashboard over HTTP.
-
-\* \*\*Deep Learning Pipeline:\*\* Leverages \*\*YOLOv8 Large\*\* (43M+ parameters) for high-accuracy object detection.
-
-\* \*\*Perspective \& Resolution Optimization:\*\* Configured with custom inference resolution (`imgsz=1080`) and tuned confidence thresholds (`conf=0.20`) to accurately resolve dense crowd occlusion and diagonal bird's-eye angles.
-
-\* \*\*On-the-Fly Image Annotation:\*\* Uses \*\*OpenCV\*\* data transformation layers to dynamically draw spatial bounding boxes and encode processed frames into Base64 for web rendering.
-
-\* \*\*Modern Telemetry UI:\*\* Glassmorphism dark-mode interface featuring dynamic metrics bars and automated grid state calculation.
-
-
-
-\---
-
-
-
-\## 🛠️ Tech Stack
-
-
-
-\* \*\*Backend:\*\* Python 3.14, FastAPI, Uvicorn
-
-\* \*\*Computer Vision / ML:\*\* Ultralytics YOLOv8, OpenCV, NumPy, Pillow
-
-\* \*\*Frontend:\*\* HTML5, Modern CSS3 (Glassmorphism), Vanilla JavaScript (Fetch API)
-
-
-
-\---
-
-
-
-\## 🚀 Getting Started
-
-
-
-\### 1. Prerequisites
-
-Ensure you have Python installed on your system.
-
-
-
-\### 2. Installation \& Setup
-
-Clone the repository and navigate into the project directory:
-
-```bash
-
-git clone \[https://github.com/YOUR\_GITHUB\_USERNAME/AI-Traffic-Vision.git](https://github.com/YOUR\_GITHUB\_USERNAME/AI-Traffic-Vision.git)
-
-cd AI-Traffic-Vision
+1. Clone the repository:
+   ```bash
+   git clone [https://github.com/ShahzaibNabeel/AI-Traffic-Vision.git](https://github.com/ShahzaibNabeel/AI-Traffic-Vision.git)
+   cd AI-Traffic-Vision
+1.Install Dependencies
+pip install fastapi uvicorn ultralytics opencv-python pillow numpy
+2.Run the backend server
+uvicorn main:app
+3.Open index.html in your browser.
 
