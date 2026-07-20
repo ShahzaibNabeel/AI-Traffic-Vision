@@ -19,11 +19,12 @@ A simple full-stack web dashboard that uses YOLOv8 to detect vehicles and pedest
 ## 🚀 How to Run Locally
 
 1. Clone the repository:
-   ```bash
-  git clone https://github.com/ShahzaibNabeel/AI-Traffic-Vision.git
-1.Install Dependencies
-pip install fastapi uvicorn ultralytics opencv-python pillow numpy
-2.Run the backend server
-uvicorn main:app
-3.Open index.html in your browser.
+```bash
+git clone https://github.com/ShahzaibNabeel/AI-Traffic-Vision.git
+```
+* 1.Install Dependencies
+* pip install fastapi uvicorn ultralytics opencv-python pillow numpy
+* 2.Run the backend server
+* uvicorn main:app
+* 3.Open index.html in your browser.
 
